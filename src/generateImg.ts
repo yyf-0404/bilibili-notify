@@ -339,23 +339,11 @@ class GenerateImg extends Service {
 				if (module_dynamic.major?.draw) {
 					if (module_dynamic.major.draw.items.length === 1) {
 						const height = module_dynamic.major.draw.items[0].height;
-						if (height > 3000) {
-							major += /* html */ `
-                                <div class="single-photo-container">
-                                    <img class="single-photo-item" src="${module_dynamic.major.draw.items[0].src}"/>
-                                    <div class="single-photo-mask">
-                                        <span class="single-photo-mask-text">点击链接浏览全部</span>
-                                    </div>
-                                    <img class="single-photo-mask-arrow" src="${arrowImg}"/>
-                                </div>
-                            `;
-						} else {
-							major += /* html */ `
-                                <div class="single-photo-container">
-                                    <img class="single-photo-item" src="${module_dynamic.major.draw.items[0].src}"/>
-                                </div>
-                            `;
-						}
+                        major += /* html */ `
+                            <div class="single-photo-container">
+                                <img class="single-photo-item" src="${module_dynamic.major.draw.items[0].src}"/>
+                            </div>
+                        `;
 					} else if (module_dynamic.major.draw.items.length === 4) {
 						major += module_dynamic.major.draw.items.reduce((acc, cV) => {
 							return /* html */ `${acc}<img class="four-photo-item" src="${cV.src}"/>`;
@@ -794,15 +782,15 @@ class GenerateImg extends Service {
             .card .card-major .single-photo-container {
                 position: relative;
                 max-width: 500px;
-                max-height: 1000px;
+                max-height: auto;
                 border-radius: 10px;
-                overflow: hidden;
+                overflow: visible;
             }
 
             .card .card-major .single-photo-item {
                 max-width: 500px;
                 border-radius: 10px;
-                overflow: hidden;
+                overflow: visible;
             }
 
             .card .card-major .four-photo-item {
@@ -1159,15 +1147,15 @@ class GenerateImg extends Service {
             .card .card-major .single-photo-container {
                 position: relative;
                 max-width: 500px;
-                max-height: 1000px;
+                max-height: auto;
                 border-radius: 10px;
-                overflow: hidden;
+                overflow: visible;
             }
 
             .card .card-major .single-photo-item {
                 max-width: 500px;
                 border-radius: 10px;
-                overflow: hidden;
+                overflow: visible;
             }
 
             .card .card-major .four-photo-item {

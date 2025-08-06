@@ -558,41 +558,38 @@ class ComRegister {
 	async sendMsg(targets: Target, content: any, live?: boolean) {
 		for (const target of targets) {
 			// 获取机器人实例
-			const bot = this.getBot(target.platform);
 			// 定义需要发送的数组
-			let sendArr: ChannelIdArr = [];
+			let sendArr: Array<string> = [];
 			// 判断是否需要推送所有机器人加入的群
 			if (target.blackListMode) {
 				// 获取所有guild
-				for (const guild of (await bot.getGuildList()).data) {
-					if (target.channelIdArr.includes({ channelId: guild.id }))
-						continue
-					sendArr.push({
-						channelId: guild.id,
-					});
-				}
+				for (const bot of this.ctx.bots)
+					for (const guild of (await bot.getGuildList()).data) {
+						if (target.channelIdArr.map(a => a.channelId).includes(guild.id))
+							continue
+						sendArr.push(target.platform + ':' + guild.id);
+					}
 			} else {
-				sendArr = target.channelIdArr;
+				for (const { channelId } of target.channelIdArr) {
+					sendArr.push(target.platform + ':' + channelId)
+				}
 			}
+			this.logger.info(sendArr)
 			// 判断是否是直播开播推送，如果是则需要进一步判断是否需要艾特群体成员
 			if (live) {
 				// 直播开播推送，判断是否需要艾特全体成员
-				for (const channel of sendArr) {
-					// 判断是否需要推送直播消息
-					if (target.live) {
-						await this.sendMsgFunc(bot, channel.channelId, content);
-					}
-					// 判断是否需要艾特全体成员
-					if (target.atAll) {
-						await this.sendMsgFunc(bot, channel.channelId, <at type="all" />);
-					}
+				// 判断是否需要推送直播消息
+				if (target.live) {
+					await this.ctx.broadcast(sendArr, content);
+				}
+				// 判断是否需要艾特全体成员
+				if (target.atAll) {
+					await this.ctx.broadcast(sendArr, <at type="all" />);
 				}
 			} else {
-				for (const channel of sendArr) {
-					// 判断是否需要推送动态消息
-					if (target.dynamic || target.live) {
-						await this.sendMsgFunc(bot, channel.channelId, content);
-					}
+				// 判断是否需要推送动态消息
+				if (target.dynamic || target.live) {
+					await this.ctx.broadcast(sendArr, content)
 				}
 			}
 		}
@@ -713,7 +710,7 @@ class ComRegister {
 			// 检查更新的动态
 			for (const item of items) {
 				// 动态ID如果一致则结束循环
-				if (item.id_str === dynamicIdStr) break;
+				if (item.id_str <= dynamicIdStr) break;
 				// 没有动态内容则直接跳过
 				if (!item) continue;
 				// 从动态数据中取出UP主名称、UID和动态ID
@@ -929,7 +926,7 @@ class ComRegister {
 			// 检查更新的动态
 			for (const item of items) {
 				// 动态ID如果一致则结束循环
-				if (item.id_str === dynamicIdStr) {
+				if (item.id_str <= dynamicIdStr) {
 					this.logger.info("动态ID与上次检测第一条一致，结束循环");
 					// 结束循环
 					this.logger.info("动态检测结束");
@@ -1617,12 +1614,14 @@ class ComRegister {
 	}
 
 	enableDynamicDetect() {
+		const detect = this.config.dynamicDebugMode ? this.debug_dynamicDetect() : this.dynamicDetect()
 		// 开始动态监测
+		detect()
 		this.ctx.setTimeout(
 			() => {
 				this.logger.info("开始动态监测")
 				this.dynamicDispose = this.ctx.setInterval(
-					this.config.dynamicDebugMode ? this.debug_dynamicDetect() : this.dynamicDetect(),
+					detect,
 					this.config.dynamicLoopTime * 1000,
 				)
 			},

@@ -374,23 +374,10 @@ export const Config: Schema<Config> = Schema.object({
 						.description("使用黑名单模式，若勾选，则推送该平台除下列群组以外的所有群组"),
 					channelIdArr: Schema.array(
 						Schema.object({
-							channelId: Schema.string().required().description("频道/群组号"),
-							dynamic: Schema.boolean()
-								.default(false)
-								.description("该频道/群组是否推送动态信息").deprecated(),
-							live: Schema.boolean()
-								.default(false)
-								.description("该频道/群组是否推送直播通知").deprecated(),
-							liveGuardBuy: Schema.boolean()
-								.default(false)
-								.description("该频道/群组是否推送上舰消息").deprecated(),
-							atAll: Schema.boolean()
-								.default(false)
-								.description("推送开播通知时是否艾特全体成员").deprecated(),
+							channelId: Schema.string().required().description("频道/群组号")
 						}),
 					)
 						.role("table")
-						.required()
 						.description("需推送的频道/群组详细设置"),
 				}),
 			).description(
